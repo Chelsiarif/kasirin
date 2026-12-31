@@ -1,0 +1,148 @@
+<script lang="ts">
+  import type { Product, ProductUnit, Sale } from '@kasirin/shared';
+  import { addLine, priceCart } from '../../domain/cart.ts';
+  import { findByCode, searchProducts } from '../../domain/scan.ts';
+  import type { HeldCart } from '../../data/repo.ts';
+  import CartPanel from '../components/CartPanel.svelte';
+  import Modal from '../components/Modal.svelte';
+  import PayModal from '../components/PayModal.svelte';
+  import Receipt from '../components/Receipt.svelte';
+  import { angka, rp, uuid, waktu } from '../format.ts';
+  import { cart, data, store, toast, ui } from '../state.svelte.ts';
+
+  let query = $state('');
+  let category = $state('');
+  let limit = $state(60);
+  let held = $state<HeldCart[]>([]);
+  let modal = $state<'cart' | 'pay' | 'held' | null>(null);
+  let receipt = $state<Sale>();
+
+  const results = $derived(searchProducts(data.products, query).filter((p) => !category || p.categoryId === category));
+  const priced = $derived(priceCart(cart.lines, data.productMap));
+  const total = $derived(priced.subtotal - Math.min(cart.discount, priced.subtotal));
+  const count = $derived(priced.lines.reduce((s, l) => s + l.qty, 0));
+
+  $effect(() => {
+    void ui.version;
+    void store.all<HeldCart>('held').then((all) => { held = all.sort((a, b) => a.createdAt - b.createdAt); });
+  });
+
+  function add(product: Product, unit: ProductUnit = product.units[0]) {
+    cart.lines = addLine(cart.lines, product.id, unit.id);
+  }
+
+  function onSearchKey(e: KeyboardEvent) {
+    if (e.key !== 'Enter' || !query.trim()) return;
+    const exact = findByCode(data.products, query);
+    if (exact.length === 1) add(exact[0].product, exact[0].unit);
+    else if (results.length === 1) add(results[0]);
+    else return;
+    query = '';
+  }
+
+  async function hold() {
+    if (!priced.lines.length) return;
+    const now = Date.now();
+    await store.hold({ id: uuid(), label: `${waktu(now)} · ${count} barang · ${rp(total)}`, lines: $state.snapshot(cart.lines), createdAt: now });
+    cart.lines = [];
+    cart.discount = 0;
+    held = await store.all<HeldCart>('held');
+    modal = null;
+    toast('Keranjang ditahan');
+  }
+
+  async function resume(h: HeldCart) {
+    if (cart.lines.length) await hold();
+    cart.lines = h.lines;
+    await store.unhold(h.id);
+    held = await store.all<HeldCart>('held');
+    modal = null;
+  }
+
+  async function dropHeld(id: string) {
+    await store.unhold(id);
+    held = await store.all<HeldCart>('held');
+  }
+
+  const openPay = () => { if (priced.lines.length) modal = 'pay'; };
+</script>
+
+<div class="pos">
+  <section class="catalog stack" aria-label="Katalog">
+    <div class="row search">
+      <input id="pos-search" class="grow" type="search" placeholder="Cari nama, SKU, atau barcode (F2)" bind:value={query} onkeydown={onSearchKey} autocomplete="off" />
+    </div>
+    {#if data.categories.length}
+      <div class="chips">
+        <button type="button" class={{ on: !category }} onclick={() => (category = '')}>Semua</button>
+        {#each data.categories as c (c.id)}<button type="button" class={{ on: category === c.id }} onclick={() => (category = c.id)}>{c.name}</button>{/each}
+      </div>
+    {/if}
+
+    <div class="grid">
+      {#each results.slice(0, limit) as p (p.id)}
+        {const stock = $derived(data.balances[p.id] ?? 0)}
+        <button type="button" class="item" onclick={() => add(p)}>
+          <span class="title">{p.name}</span>
+          <strong class="money">{rp(p.units[0].price)}</strong>
+          <span class={['badge', stock <= 0 ? 'bad' : stock <= p.minStock && 'warn']}>Stok {angka(stock)} {p.units[0].name}</span>
+        </button>
+      {/each}
+    </div>
+    {#if !ui.ready}<div class="grid">{#each [1, 2, 3, 4, 5, 6] as i (i)}<div class="item skeleton"></div>{/each}</div>
+    {:else if !results.length}<p class="empty">{data.products.length ? 'Barang tidak ditemukan.' : 'Belum ada barang.'}</p>{/if}
+    {#if results.length > limit}<button type="button" onclick={() => (limit += 60)}>Tampilkan lebih banyak ({results.length - limit})</button>{/if}
+  </section>
+
+  <aside class="side" aria-label="Keranjang">
+    <CartPanel heldCount={held.length} onpay={openPay} onhold={hold} onheld={() => (modal = 'held')} />
+  </aside>
+
+  <div class="mobilebar">
+    <button type="button" class="primary grow open-cart" onclick={() => (modal = 'cart')}>
+      <span>Keranjang ({count})</span><strong class="money">{rp(total)}</strong>
+    </button>
+  </div>
+</div>
+
+{#if modal === 'cart'}
+  <Modal title="Keranjang" sheet onclose={() => (modal = null)}>
+    <div class="sheet-cart"><CartPanel heldCount={held.length} onpay={openPay} onhold={hold} onheld={() => (modal = 'held')} /></div>
+  </Modal>
+{:else if modal === 'pay'}
+  <PayModal onclose={() => (modal = null)} ondone={(sale) => { modal = null; receipt = sale; }} />
+{:else if modal === 'held'}
+  <Modal title="Keranjang tertahan" onclose={() => (modal = null)}>
+    <ul class="list">
+      {#each held as h (h.id)}
+        <li>
+          <span class="grow">{h.label}</span>
+          <button type="button" class="primary" onclick={() => resume(h)}>Lanjutkan</button>
+          <button type="button" class="danger" onclick={() => dropHeld(h.id)}>Hapus</button>
+        </li>
+      {:else}<li class="muted">Tidak ada keranjang tertahan.</li>{/each}
+    </ul>
+  </Modal>
+{/if}
+{#if receipt}<Receipt sale={receipt} onclose={() => (receipt = undefined)} />{/if}
+
+<style>
+  .pos { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; }
+  .catalog { min-height: 0; overflow-y: auto; padding: 12px; }
+  .side { min-height: 0; padding: 0 12px 12px; border-left: 1px solid var(--line); background: var(--surface); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .chips button { flex: none; border-radius: 999px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .item { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; min-height: 108px; padding: 10px; text-align: left; content-visibility: auto; contain-intrinsic-size: auto 108px; }
+  .title { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .skeleton { border-radius: var(--radius); background: var(--line); }
+  .mobilebar { display: none; }
+  .sheet-cart { height: min(68dvh, 620px); }
+  @media (min-width: 1100px) { .pos { grid-template-columns: minmax(0, 1fr) 400px; } }
+  @media (max-width: 767px) {
+    .pos { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+    .side { display: none; }
+    .mobilebar { display: flex; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--surface); }
+    .open-cart { justify-content: space-between; min-height: 52px; }
+  }
+</style>
