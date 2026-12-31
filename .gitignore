@@ -1,0 +1,28 @@
+node_modules/
+dist/
+dev-dist/
+build/
+.cache/
+
+# rahasia
+.env
+.env.*
+!.env.example
+*service-account*.json
+*serviceaccount*.json
+*firebase-adminsdk*.json
+certs/
+*.pem
+*.key
+*.crt
+
+# database & log lokal
+data/
+*.db
+*.db-*
+*.log
+.firebase/
+
+# catatan asisten lokal
+.claude/memory/
+.claude/settings.local.json

@@ -1,0 +1,29 @@
+{
+  "name": "kasirin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["shared", "backend", "frontend"],
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev:api": "node --watch --env-file-if-exists=.env backend/src/main.ts",
+    "dev:web": "npm run dev -w frontend",
+    "start": "node --env-file-if-exists=.env backend/src/main.ts",
+    "seed": "node --env-file-if-exists=.env backend/src/seed.ts",
+    "cloud:member": "node --env-file-if-exists=.env backend/src/cloudMember.ts",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck -w frontend",
+    "build": "npm run typecheck && npm run build -w frontend",
+    "lint": "eslint .",
+    "test": "node --test \"**/test/*.test.ts\"",
+    "emulators": "firebase emulators:start --project demo-kasirin"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^26.0.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-svelte": "^3.25.0",
+    "globals": "^17.0.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0"
+  }
+}
