@@ -55,7 +55,8 @@ export function buildServer({ repo, auth, onChanged, staticDir, tls, extraConnec
   app.get('/api/setup', async (req) => ({
     needsSetup: auth.needsSetup(),
     local: local(req),
-    accounts: local(req) ? auth.listUsers().filter((u) => u.active).map(({ name, role }) => ({ name, role })) : [],
+    // Layar login hanya menampilkan pemilik; nama kasir tidak disebarkan.
+    accounts: local(req) ? auth.listUsers().filter((u) => u.active && u.role === 'owner').map(({ name, role }) => ({ name, role })) : [],
   }));
   app.post('/api/setup', body(['name', 'pin'], { name: text, pin: text }), async (req) => {
     if (!local(req)) throw new DomainError('forbidden', 'Buat akun pemilik dari komputer kasir', 403);

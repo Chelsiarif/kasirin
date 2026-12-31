@@ -123,6 +123,8 @@ test('akun pemilik pertama: hanya dari komputer kasir dan hanya sekali', async (
   const first = await create('Bu Sari');
   assert.equal(first.json().user.role, 'owner');
   assert.equal((await create('lain')).statusCode, 409);
+  const added = await app.inject({ method: 'POST', url: '/api/users', payload: { name: 'Budi', pin: '222222', role: 'cashier' }, headers: { authorization: `Bearer ${first.json().token}` } });
+  assert.equal(added.statusCode, 200);
   assert.deepEqual((await state()).accounts, [{ name: 'Bu Sari', role: 'owner' }]);
   assert.deepEqual((await state('192.168.1.9')).accounts, []);
 });

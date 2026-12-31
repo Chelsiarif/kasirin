@@ -2,7 +2,7 @@
 1. Unduh `Kasirin-Setup-*.exe` di bagian **Assets**.
 2. Jalankan. Jika muncul SmartScreen: **More info → Run anyway**.
 3. Buka **Kasirin** dari Desktop. Saat pertama kali, buat akun pemilik (nama dan PIN 6 angka). Catat PIN-nya.
-4. Akun kasir dibuat oleh pemilik lewat menu **Karyawan**.
+4. Akun kasir dibuat oleh pemilik lewat menu **Karyawan** atau tombol **Tambah akun** di layar login.
 
 Jendela hitam yang diperkecil di taskbar adalah server kasir: jangan ditutup selama dipakai.
 
@@ -11,5 +11,5 @@ Jalankan installer versi baru di atas yang lama. Data toko (folder `data`) tidak
 Jika tampilan lama masih muncul, tekan **Muat ulang**.
 
 ## Yang baru
-- **Reset PIN pemilik** dari komputer kasir: menu Start → **Reset PIN Pemilik Kasirin**
-- Tautan "Pantau toko dari jauh" dihapus dari layar login dan Setelan
+- Layar login hanya menampilkan pemilik; kasir masuk dengan mengetik namanya
+- Tombol **Tambah akun** di layar login (perlu PIN pemilik), nama dan PIN diatur sendiri

@@ -42,7 +42,7 @@ export async function login(db: LocalDb, api: Api, name: string, pin: string): P
 }
 
 const savedAll = (db: LocalDb) => db.getAll('auth') as Promise<Saved[]>;
-export const savedNames = async (db: LocalDb) => (await savedAll(db)).map((s) => s.user.name);
+export const savedOwners = async (db: LocalDb) => (await savedAll(db)).filter((s) => s.user.role === 'owner').map((s) => s.user.name);
 export const tokenFor = async (db: LocalDb, userId: string) => (await savedAll(db)).find((s) => s.user.id === userId)?.token;
 export async function savedSession(db: LocalDb, name: string): Promise<Session | undefined> {
   const s = (await db.get('auth', keyOf(name))) as Saved | undefined;

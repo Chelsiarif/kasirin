@@ -1,4 +1,4 @@
-import type { Category, Customer, OpData, OpType, Product, Shift, StoreSettings } from '@kasirin/shared';
+import type { Category, Customer, OpData, OpType, Product, Shift, StoreSettings, Role } from '@kasirin/shared';
 import { registerSW } from 'virtual:pwa-register';
 import { ApiError, createApi } from '../data/api.ts';
 import type { SetupState } from '../data/api.ts';
@@ -164,7 +164,14 @@ export function signOut() {
   void checkServer();
 }
 
-export const savedNames = () => authData.savedNames(db);
+export const savedOwners = () => authData.savedOwners(db);
+
+/** Tambah akun dari layar login: PIN pemilik dipakai sekali lalu dibuang; server yang memeriksa haknya. */
+export async function addAccount(owner: string, ownerPin: string, account: { name: string; pin: string; role: Role }) {
+  const { token } = await api.login(owner, ownerPin);
+  await api.createUser(token, account);
+  await checkServer();
+}
 
 export async function init() {
   db = await openLocal(localStorage.getItem('db') ?? undefined);
