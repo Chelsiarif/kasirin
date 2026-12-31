@@ -120,6 +120,8 @@ npm test
 
 Cadangan: hentikan server, lalu salin seluruh folder `data/`.
 
+**Memulihkan cadangan lama:** perangkat tidak menyesuaikan diri otomatis, dan transaksi setelah waktu cadangan hanya tersisa di perangkat. Ekspor CSV dari Laporan di tiap perangkat lebih dulu, baru buka Setelan -> **Unduh ulang data** (data perangkat diganti isi server).
+
 ## Uji kamera barcode di HP
 
 Browser hanya mengizinkan kamera dan mode offline pada `localhost` atau **HTTPS**. Membuka `http://192.168.x.x:3000` dari HP tidak cukup.
