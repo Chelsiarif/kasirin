@@ -178,6 +178,24 @@ Buka `http://localhost:3000/#/pantau`.
 5. Pasang rules: `firebase deploy --only firestore:rules --project <id-proyek>`.
 6. `npm run cloud:member -- <email-pemilik>`, lalu `npm run build` dan `npm start`.
 
+Sebelum menyalakan dengan Firebase pertama kali, pastikan database tidak berisi data percobaan: semua isinya ikut terunggah.
+
+#### Memantau dari luar toko
+
+`localhost` hanya terjangkau dari komputer toko. Agar halaman Pantau bisa dibuka dari luar, unggah hasil build ke Firebase Hosting (halaman aplikasi jadi bisa dibuka publik; datanya tetap hanya untuk anggota toko):
+
+```powershell
+firebase login
+```
+
+```powershell
+firebase deploy --only hosting --project <id-proyek>
+```
+
+Lalu buka `https://<id-proyek>.web.app/#/pantau`.
+
+**Batasan:** Firestore hanya menerima salinan satu arah. Belum ada cara memulihkan data dari Firebase ke aplikasi; cadangan yang bisa dipakai lagi adalah salinan folder `data/`.
+
 ## Push ke GitHub
 
 `.gitignore` sudah memblokir `.env`, kunci service account, sertifikat, database, `node_modules`, hasil build, dan `.claude/memory/`. Buat repositori **kosong** di GitHub, lalu:
