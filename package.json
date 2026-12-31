@@ -13,6 +13,7 @@
     "cloud:member": "node --env-file-if-exists=.env backend/src/cloudMember.ts",
     "typecheck": "tsc -p tsconfig.json && npm run typecheck -w frontend",
     "build": "npm run typecheck && npm run build -w frontend",
+    "build:exe": "npm run build && node scripts/build-exe.mjs",
     "lint": "eslint .",
     "test": "node --test \"**/test/*.test.ts\"",
     "emulators": "npx -y firebase-tools@15 emulators:start --project demo-kasirin"
@@ -23,6 +24,7 @@
     "eslint": "^10.0.0",
     "eslint-plugin-svelte": "^3.25.0",
     "globals": "^17.0.0",
+    "rolldown": "^1.6.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.79.0"
   }

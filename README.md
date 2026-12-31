@@ -88,6 +88,20 @@ npm start
 
 Buka <http://localhost:3000>. Login pertama di tiap perangkat harus online; setelah itu bisa login offline.
 
+### Versi exe (Windows)
+
+```powershell
+npm run build:exe
+```
+
+Hasilnya folder `dist/kasirin/` berisi `kasirin.exe`, `web/`, dan `migrations/`. Salin **seluruh folder** ke komputer toko (tidak perlu memasang Node), misalnya ke `D:\Kasirin`, lalu klik dua kali `kasirin.exe`. Browser terbuka otomatis, dan jendela hitamnya harus tetap terbuka selama kasir dipakai.
+
+- Saat pertama dibuka, akun `pemilik` dan `kasir` dibuat dan PIN-nya tampil sekali di jendela itu. Catat.
+- Data tersimpan di `data/` di sebelah exe. Untuk memindahkan data dari instalasi lama, matikan dulu aplikasinya lalu salin folder `data/`.
+- Pengaturan (`HOST`, `TLS_CERT`, Firebase, dll.) dibaca dari file `.env` di sebelah exe. Path relatif dihitung dari folder itu.
+- Jangan menyimpan data toko di `dist/` di dalam proyek; pindahkan foldernya ke tempat lain.
+- Exe belum ditandatangani, jadi Windows SmartScreen bisa muncul: pilih **More info → Run anyway**.
+
 ### Mode pengembangan
 
 Dua terminal: `npm run dev:api` (port 3000) dan `npm run dev:web` (port 5173).

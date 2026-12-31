@@ -1,8 +1,10 @@
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { isSea } from 'node:sea';
 import { DatabaseSync } from 'node:sqlite';
 
-const MIGRATIONS = join(import.meta.dirname, 'migrations');
+// Di kasirin.exe folder migrasi ada di sebelah exe (disalin scripts/build-exe.mjs).
+const MIGRATIONS = join(isSea() ? dirname(process.execPath) : import.meta.dirname, 'migrations');
 
 /** Buka database dan jalankan migrasi bernomor yang belum diterapkan (PRAGMA user_version). */
 export function openDatabase(path: string): DatabaseSync {
