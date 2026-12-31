@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Klien hanya boleh MEMBACA, dan hanya bila terdaftar sebagai anggota toko.
+    // Semua tulisan berasal dari server (Admin SDK melewati rules).
+    match /stores/{storeId}/{document=**} {
+      allow read: if request.auth != null
+        && exists(/databases/$(database)/documents/stores/$(storeId)/members/$(request.auth.uid));
+      allow write: if false;
+    }
+  }
+}

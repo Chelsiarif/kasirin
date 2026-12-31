@@ -6,6 +6,7 @@
   import SyncStatus from './components/SyncStatus.svelte';
   import Toasts from './components/Toasts.svelte';
   import Customers from './pages/Customers.svelte';
+  import { listenPos } from './keyboard.ts';
   import Login from './pages/Login.svelte';
   import Monitor from './pages/Monitor.svelte';
   import Pos from './pages/Pos.svelte';
@@ -13,7 +14,7 @@
   import Reports from './pages/Reports.svelte';
   import Settings from './pages/Settings.svelte';
   import Shifts from './pages/Shifts.svelte';
-  import { auth, data, init, persistCart, reloadForUpdate, signOut, ui, update } from './state.svelte.ts';
+  import { auth, data, init, pendingScan, persistCart, reloadForUpdate, signOut, ui, update } from './state.svelte.ts';
 
   const pages: { id: string; label: string; icon: IconName; view: Component }[] = [
     { id: 'kasir', label: 'Kasir', icon: 'cart', view: Pos },
@@ -35,6 +36,13 @@
   };
 
   $effect(persistCart);
+  // Scan dari halaman mana pun: pindah ke Kasir dan masukkan barangnya.
+  $effect(() => {
+    if (!auth.session || page.id === 'kasir' || route === 'pantau') return;
+    const none = () => {};
+    const onScan = (code: string) => { pendingScan.code = code; location.hash = '#/kasir'; };
+    return listenPos({ onScan, onSearch: none, onPay: none, onHold: none, onStep: none }, true);
+  });
   onMount(() => { void init(); });
 </script>
 

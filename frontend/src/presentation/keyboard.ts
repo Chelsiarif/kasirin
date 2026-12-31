@@ -9,7 +9,8 @@ export interface PosKeys {
   onStep: (delta: number) => void;
 }
 
-export function listenPos(keys: PosKeys): () => void {
+/** skipFields: halaman lain membiarkan input apa adanya. */
+export function listenPos(keys: PosKeys, skipFields = false): () => void {
   const wedge = createWedge();
   let last = 0;
   let field: HTMLInputElement | undefined;
@@ -23,6 +24,7 @@ export function listenPos(keys: PosKeys): () => void {
     if (document.querySelector('dialog[open]:not(:has([data-scan-through]))')) return;
 
     const input = e.target instanceof HTMLInputElement ? e.target : undefined;
+    if (skipFields && input) return;
     // Ingat isi field sebelum ketikan cepat dimulai, agar bisa dipulihkan bila ternyata scanner.
     if (e.timeStamp - last > 60) { field = input; before = input?.value ?? ''; }
     last = e.timeStamp;

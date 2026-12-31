@@ -15,7 +15,7 @@
     "build": "npm run typecheck && npm run build -w frontend",
     "lint": "eslint .",
     "test": "node --test \"**/test/*.test.ts\"",
-    "emulators": "firebase emulators:start --project demo-kasirin"
+    "emulators": "npx -y firebase-tools@15 emulators:start --project demo-kasirin"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

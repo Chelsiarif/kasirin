@@ -68,7 +68,7 @@
         <h2>Transaksi terakhir</h2>
         <ul class="list">
           {#each overview.sales as s (s.id)}
-            <li><span class="grow">{s.receiptNo} <span class="small muted">{waktu(s.createdAt)} · {s.userName}</span></span><span class="money">{rp(s.total)}</span></li>
+            <li><span class="grow">{s.receiptNo} <span class="small muted">{waktu(s.createdAt)} · {s.userName}</span></span>{#if s.voided}<span class="badge bad">Batal</span>{/if}<span class="money">{rp(s.total)}</span></li>
           {:else}<li class="muted">Belum ada data.</li>{/each}
         </ul>
       </section>

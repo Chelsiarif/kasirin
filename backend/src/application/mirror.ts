@@ -13,7 +13,8 @@ function reportDocs(repo: Repository, days: Set<string>, storeId: string, stockC
   if (days.size) {
     const voided = new Set(repo.list('voids').map((v) => v.saleId));
     const byDay = new Map<string, Sale[]>();
-    for (const sale of repo.list('sales')) {
+    // Hanya baca penjualan sejak hari terlama yang berubah (waktu lokal server).
+    for (const sale of repo.list('sales', Date.parse(`${[...days].sort()[0]}T00:00:00`))) {
       const key = dayKey(sale.createdAt);
       if (days.has(key)) byDay.set(key, [...(byDay.get(key) ?? []), sale]);
     }

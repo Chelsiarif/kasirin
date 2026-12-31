@@ -57,9 +57,9 @@
 
 <div class="page">
   <div class="row">
-    <button type="button" class={{ on: from === today && to === today }} onclick={() => preset(1)}>Hari ini</button>
-    <button type="button" onclick={() => preset(7)}>7 hari</button>
-    <button type="button" onclick={() => preset(30)}>30 hari</button>
+    {#each [[1, 'Hari ini'], [7, '7 hari'], [30, '30 hari']] as const as [days, label] (days)}
+      <button type="button" class={{ on: to === today && from === dayLabel(startOfDay(Date.now(), days - 1)) }} onclick={() => preset(days)}>{label}</button>
+    {/each}
   </div>
   <div class="fields">
     <label>Dari <input type="date" bind:value={from} max={to} /></label>

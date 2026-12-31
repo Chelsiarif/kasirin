@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import type { Product, ProductUnit, Sale } from '@kasirin/shared';
   import { addLine, priceCart, setQty } from '../../domain/cart.ts';
   import { findByCode, searchProducts } from '../../domain/scan.ts';
@@ -13,7 +14,7 @@
   import Receipt from '../components/Receipt.svelte';
   import { angka, rp, uuid, waktu } from '../format.ts';
   import { listenPos } from '../keyboard.ts';
-  import { cart, data, store, toast, ui } from '../state.svelte.ts';
+  import { cart, data, pendingScan, store, toast, ui } from '../state.svelte.ts';
 
   let query = $state('');
   let category = $state('');
@@ -106,12 +107,17 @@
   }
 
   const openPay = () => { if (priced.lines.length) modal = 'pay'; };
+
+  onMount(() => {
+    if (pendingScan.code) scan(pendingScan.code);
+    pendingScan.code = '';
+  });
 </script>
 
 <div class="pos">
   <section class="catalog stack" aria-label="Katalog">
     <div class="row search">
-      <input id="pos-search" class="grow" type="search" placeholder="Cari nama, SKU, atau barcode (F2)" bind:value={query} onkeydown={onSearchKey} autocomplete="off" />
+      <input id="pos-search" class="grow" type="search" placeholder="Nama, SKU, barcode (F2)" bind:value={query} onkeydown={onSearchKey} autocomplete="off" />
       <button type="button" class="scan-desk" onclick={() => (modal = 'camera')}><Icon name="camera" /> Kamera</button>
     </div>
     {#if data.categories.length}
@@ -176,9 +182,9 @@
 
 <style>
   .pos { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; }
-  .catalog { min-height: 0; overflow-y: auto; padding: 12px; }
+  .catalog { grid-auto-rows: max-content; min-height: 0; overflow-y: auto; padding: 12px; }
   .side { min-height: 0; padding: 0 12px 12px; border-left: 1px solid var(--line); background: var(--surface); }
-  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
   .chips button { flex: none; border-radius: 999px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
   .item { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; min-height: 108px; padding: 10px; text-align: left; content-visibility: auto; contain-intrinsic-size: auto 108px; }

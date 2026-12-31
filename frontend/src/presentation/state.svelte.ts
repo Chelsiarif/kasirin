@@ -49,6 +49,9 @@ function savedCart(): { lines: CartLine[]; discount: number } {
 export const cart = $state(savedCart());
 export const persistCart = () => localStorage.setItem('cart', JSON.stringify(cart));
 
+/** Barcode yang di-scan di luar halaman Kasir, diproses begitu halaman Kasir terbuka. */
+export const pendingScan = { code: '' };
+
 let toastId = 0;
 export function toast(text: string, kind: 'ok' | 'warn' | 'bad' = 'ok') {
   const id = ++toastId;
@@ -146,6 +149,6 @@ export async function init() {
   window.addEventListener('online', () => void syncNow());
   window.addEventListener('offline', () => { ui.online = false; });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void syncNow(); });
-  setInterval(() => void syncNow(), 20_000);
+  setInterval(() => void syncNow(), 10_000);
   void syncNow();
 }

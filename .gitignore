@@ -17,7 +17,8 @@ certs/
 *.crt
 
 # database & log lokal
-data/
+# hanya folder data/ di akar; frontend/src/data/ adalah kode sumber
+/data/
 *.db
 *.db-*
 *.log
