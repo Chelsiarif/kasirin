@@ -1,6 +1,7 @@
 import type { Category, Customer, OpData, OpType, Product, Shift, StoreSettings } from '@kasirin/shared';
 import { registerSW } from 'virtual:pwa-register';
 import { ApiError, createApi } from '../data/api.ts';
+import type { SetupState } from '../data/api.ts';
 import * as authData from '../data/auth.ts';
 import type { Session } from '../data/auth.ts';
 import { openLocal } from '../data/db.ts';
@@ -118,6 +119,33 @@ export async function save<K extends OpType>(type: K, value: OpData<K>) {
   void syncNow();
 }
 
+/** Keadaan server sebelum login: perlu daftar pemilik? akun apa saja? */
+export const server = $state<SetupState>({ needsSetup: false, local: true, accounts: [] });
+async function checkServer() {
+  // Offline: biarkan nilai lama, login memakai akun yang tersimpan di perangkat.
+  Object.assign(server, await api.setupState().catch(() => ({})));
+}
+
+export async function setupOwner(name: string, pin: string, shop: string) {
+  await api.setup(name, pin);
+  // Server baru: salinan lokal yang lama milik database lain. Ditinggalkan utuh, bukan dihapus.
+  const dbName = `kasirin-${Date.now()}`;
+  localStorage.setItem('db', dbName);
+  cart.lines = [];
+  cart.discount = 0;
+  localStorage.removeItem('cart');
+  db.close();
+  db = await openLocal(dbName);
+  store = createStore(db);
+  // needsSetup dimatikan paling akhir: layar login tidak boleh memakai database saat sedang diganti.
+  try {
+    await signIn(name, pin);
+  } finally {
+    server.needsSetup = false;
+  }
+  if (shop) await save('settings', { id: 'store', name: shop, address: '', footer: 'Terima kasih sudah berbelanja', updatedAt: Date.now() });
+}
+
 export async function signIn(name: string, pin: string) {
   const { offline, ...session } = await authData.login(db, api, name, pin);
   auth.session = session;
@@ -132,15 +160,18 @@ export async function signIn(name: string, pin: string) {
 export function signOut() {
   localStorage.removeItem('user');
   auth.session = null;
+  location.hash = '#/kasir';
+  void checkServer();
 }
 
 export const savedNames = () => authData.savedNames(db);
 
 export async function init() {
-  db = await openLocal();
+  db = await openLocal(localStorage.getItem('db') ?? undefined);
   store = createStore(db);
+  await checkServer();
   const name = localStorage.getItem('user');
-  if (name) auth.session = (await authData.savedSession(db, name)) ?? null;
+  if (name && !server.needsSetup) auth.session = (await authData.savedSession(db, name)) ?? null;
   await refresh();
   ui.ready = true;
   // Minta browser tidak menghapus data saat ruang penyimpanan menipis.

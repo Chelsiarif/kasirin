@@ -17,6 +17,15 @@ export function createAuth(repo: Repository, hasher: PinHasher, tokens: TokenSig
   const fails = new Map<string, { count: number; until: number }>();
 
   return {
+    needsSetup: () => repo.users().length === 0,
+
+    /** Akun pemilik pertama; hanya bisa selama belum ada akun sama sekali. */
+    setup(name: string, pin: string) {
+      if (repo.users().length) throw new DomainError('already_setup', 'Akun pemilik sudah ada. Silakan masuk.', 409);
+      this.createUser(name, 'owner', pin);
+      return this.login(name, pin);
+    },
+
     login(name: string, pin: string) {
       const key = name.trim().toLowerCase();
       const f = fails.get(key);

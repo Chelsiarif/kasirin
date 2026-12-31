@@ -1,5 +1,8 @@
 import type { Op, OpResult, PublicUser, PullResponse, Role } from '@kasirin/shared';
 
+export interface Account { name: string; role: Role }
+export interface SetupState { needsSetup: boolean; local: boolean; accounts: Account[] }
+
 export class ApiError extends Error {
   status: number;
   code: string;
@@ -28,6 +31,8 @@ export function createApi(base = '') {
   }
 
   return {
+    setupState: () => call<SetupState>('/api/setup', { timeout: 2500 }),
+    setup: (name: string, pin: string) => call<{ token: string; user: PublicUser }>('/api/setup', { body: { name, pin } }),
     health: () => call<{ ok: boolean }>('/api/health', { timeout: 4000 }),
     login: (name: string, pin: string) => call<{ token: string; user: PublicUser }>('/api/auth/login', { body: { name, pin }, timeout: 6000 }),
     push: async (token: string, ops: Op[]) => (await call<{ results: OpResult[] }>('/api/sync/push', { token, body: { ops } })).results,

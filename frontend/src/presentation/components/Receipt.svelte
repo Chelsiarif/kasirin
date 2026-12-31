@@ -6,7 +6,7 @@
   import Icon from './Icon.svelte';
   import Modal, { focusOnOpen } from './Modal.svelte';
 
-  let { sale, onclose }: { sale: Sale; onclose: () => void } = $props();
+  let { sale, onclose, fresh = false }: { sale: Sale; onclose: () => void; fresh?: boolean } = $props();
 
   let paper = $state<HTMLElement>();
   let voided = $state<Void>();
@@ -47,6 +47,13 @@
 
 <Modal title="Struk" {onclose}>
   <div class="stack" data-scan-through>
+    {#if fresh && !voided}
+      <div class="success" role="status">
+        <span class="tick"><Icon name="check" size={32} /></span>
+        <strong>Pembayaran berhasil</strong>
+        {#if sale.change}<span class="big money">Kembalian {rp(sale.change)}</span>{/if}
+      </div>
+    {/if}
     {#if voided}<p class="badge bad">DIBATALKAN: {voided.reason}</p>{/if}
     <div class="receipt" bind:this={paper}>
       <div class="center">
@@ -90,3 +97,9 @@
     {/if}
   </div>
 </Modal>
+
+<style>
+  .success { display: grid; justify-items: center; gap: 6px; }
+  .tick { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--green); color: #fff; animation: pop 0.3s ease-out; }
+  @keyframes pop { from { transform: scale(0.4); opacity: 0; } }
+</style>

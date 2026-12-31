@@ -6,6 +6,7 @@
   import type { HeldCart } from '../../data/repo.ts';
   import { beep } from '../../data/scanner/feedback.ts';
   import Camera from '../components/Camera.svelte';
+  import Avatar from '../components/Avatar.svelte';
   import CartPanel from '../components/CartPanel.svelte';
   import Icon from '../components/Icon.svelte';
   import Modal from '../components/Modal.svelte';
@@ -29,6 +30,11 @@
   const priced = $derived(priceCart(cart.lines, data.productMap));
   const total = $derived(priced.subtotal - Math.min(cart.discount, priced.subtotal));
   const count = $derived(priced.lines.reduce((s, l) => s + l.qty, 0));
+  const inCart = $derived.by(() => {
+    const out: Record<string, number> = {};
+    for (const l of cart.lines) out[l.productId] = (out[l.productId] ?? 0) + l.qty;
+    return out;
+  });
 
   $effect(() => {
     void ui.version;
@@ -130,7 +136,11 @@
     <div class="grid">
       {#each results.slice(0, limit) as p (p.id)}
         {const stock = $derived(data.balances[p.id] ?? 0)}
-        <button type="button" class="item" onclick={() => add(p)}>
+        <button type="button" class={['item', { chosen: inCart[p.id] }]} onclick={() => add(p)}>
+          <span class="top">
+            <Avatar name={p.name} size={36} />
+            {#if inCart[p.id]}{#key inCart[p.id]}<span class="qty" title="Di keranjang">{inCart[p.id]}</span>{/key}{/if}
+          </span>
           <span class="title">{p.name}</span>
           <strong class="money">{rp(p.units[0].price)}</strong>
           <span class={['badge', stock <= 0 ? 'bad' : stock <= p.minStock && 'warn']}>Stok {angka(stock)} {p.units[0].name}</span>
@@ -178,7 +188,7 @@
 {#if unknown !== undefined}
   <ProductForm barcode={unknown} onclose={() => (unknown = undefined)} onsaved={(p) => add(p)} />
 {/if}
-{#if receipt}<Receipt sale={receipt} onclose={() => (receipt = undefined)} />{/if}
+{#if receipt}<Receipt sale={receipt} fresh onclose={() => (receipt = undefined)} />{/if}
 
 <style>
   .pos { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; }
@@ -186,8 +196,13 @@
   .side { min-height: 0; padding: 0 12px 12px; border-left: 1px solid var(--line); background: var(--surface); }
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
   .chips button { flex: none; border-radius: 999px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-  .item { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; min-height: 108px; padding: 10px; text-align: left; content-visibility: auto; contain-intrinsic-size: auto 108px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+  .item { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; min-height: 150px; padding: 12px; text-align: left; box-shadow: var(--shadow); content-visibility: auto; contain-intrinsic-size: auto 150px; }
+  .item:hover:not(:disabled) { box-shadow: var(--lift); }
+  .item.chosen { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+  .top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .qty { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 700; font-size: 0.85rem; animation: pop 0.2s ease-out; }
+  @keyframes pop { from { transform: scale(1.4); } }
   .title { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
   .skeleton { border-radius: var(--radius); background: var(--line); }
   .mobilebar { display: none; }

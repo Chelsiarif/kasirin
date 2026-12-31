@@ -50,6 +50,19 @@ export function buildServer({ repo, auth, onChanged, staticDir, tls, extraConnec
 
   app.get('/api/health', async () => ({ ok: true, time: Date.now() }));
 
+  // Daftar akun dan pembuatan pemilik pertama hanya untuk komputer kasir itu sendiri, bukan seluruh Wi-Fi.
+  const local = (req: FastifyRequest) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.ip);
+  app.get('/api/setup', async (req) => ({
+    needsSetup: auth.needsSetup(),
+    local: local(req),
+    accounts: local(req) ? auth.listUsers().filter((u) => u.active).map(({ name, role }) => ({ name, role })) : [],
+  }));
+  app.post('/api/setup', body(['name', 'pin'], { name: text, pin: text }), async (req) => {
+    if (!local(req)) throw new DomainError('forbidden', 'Buat akun pemilik dari komputer kasir', 403);
+    const { name, pin } = req.body as { name: string; pin: string };
+    return auth.setup(name, pin);
+  });
+
   app.post('/api/auth/login', body(['name', 'pin'], { name: text, pin: text }), async (req) => {
     const { name, pin } = req.body as { name: string; pin: string };
     return auth.login(name, pin);

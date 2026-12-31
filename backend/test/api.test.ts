@@ -110,3 +110,18 @@ test('cermin cloud: ID tetap, gagal diulang, tidak pernah memuat hash PIN', asyn
   assert.ok(![...store.values()].some((v) => 'pinHash' in v));
   assert.equal(await mirror(repo, cloud, 't'), 0);
 });
+
+test('akun pemilik pertama: hanya dari komputer kasir dan hanya sekali', async () => {
+  const repo = createRepository(openDatabase(':memory:'));
+  const app = buildServer({ repo, auth: createAuth(repo, pinHasher, tokenSigner('uji')) });
+  const create = (name: string, remoteAddress = '127.0.0.1') =>
+    app.inject({ method: 'POST', url: '/api/setup', payload: { name, pin: '123456' }, remoteAddress });
+  const state = async (remoteAddress = '127.0.0.1') => (await app.inject({ url: '/api/setup', remoteAddress })).json();
+  assert.equal((await state()).needsSetup, true);
+  assert.equal((await create('penyusup', '192.168.1.9')).statusCode, 403);
+  const first = await create('Bu Sari');
+  assert.equal(first.json().user.role, 'owner');
+  assert.equal((await create('lain')).statusCode, 409);
+  assert.deepEqual((await state()).accounts, [{ name: 'Bu Sari', role: 'owner' }]);
+  assert.deepEqual((await state('192.168.1.9')).accounts, []);
+});

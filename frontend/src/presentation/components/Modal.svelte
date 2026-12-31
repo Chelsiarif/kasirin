@@ -31,6 +31,7 @@
 
 <style>
   dialog { width: min(520px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); padding: 0; border: 1px solid var(--line); border-radius: 14px; color: var(--text); }
+  dialog { box-shadow: var(--lift); animation: rise 0.2s ease-out; }
   dialog::backdrop { background: rgb(15 23 42 / 0.55); }
   dialog.sheet { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 16px 16px 0 0; }
   header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }

@@ -17,6 +17,17 @@
     share: 'M4 12v8h16v-8M12 3v12M7 8l5-5 5 5',
     menu: 'M4 6h16M4 12h16M4 18h16',
     logout: 'M10 4H4v16h6M15 8l4 4-4 4M9 12h10',
+    userPlus: 'M15 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 8v6M15 11h6',
+    shield: 'M12 3l8 3v6c0 4.5-3.2 7.7-8 9-4.8-1.3-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5',
+    backspace: 'M9 6h11v12H9l-6-6zM12 9.5l5 5M17 9.5l-5 5',
+    check: 'M4 12.5l5 5L20 6.5',
+    cash: 'M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9h.01M18 15h.01',
+    qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14h.01M20 20h.01M17 20h.01',
+    bank: 'M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18',
+    book: 'M5 4h13v16H6a1.5 1.5 0 0 1 0-3h12M9 8h5M9 11h5',
+    wallet: 'M4 7h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2h11v3M16 13h.01',
+    trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+    receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
   };
   export type IconName = keyof typeof PATHS;
 </script>

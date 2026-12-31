@@ -2,6 +2,7 @@
   import { summarize } from '@kasirin/shared';
   import type { DebtEntry, Sale, Void } from '@kasirin/shared';
   import { dayLabel, startOfDay, toCsv } from '../../domain/report.ts';
+  import Icon from '../components/Icon.svelte';
   import Receipt from '../components/Receipt.svelte';
   import { angka, rp, waktu } from '../format.ts';
   import { data, isOwner, store, ui } from '../state.svelte.ts';
@@ -68,10 +69,9 @@
 
   {#if isOwner()}
     <div class="fields">
-      <div class="card"><div class="small muted">Penjualan</div><div class="big money">{rp(summary.revenue)}</div></div>
-      <div class="card"><div class="small muted">Laba kotor</div><div class="big money profit">{rp(summary.profit)}</div></div>
-      <div class="card"><div class="small muted">Transaksi</div><div class="big">{angka(summary.count)}</div></div>
-      <div class="card"><div class="small muted">Rata-rata</div><div class="big money">{rp(summary.count ? Math.round(summary.revenue / summary.count) : 0)}</div></div>
+      {#each [['wallet', 'Penjualan', rp(summary.revenue), ''], ['trend', 'Laba kotor', rp(summary.profit), 'profit'], ['receipt', 'Transaksi', angka(summary.count), ''], ['cash', 'Rata-rata', rp(summary.count ? Math.round(summary.revenue / summary.count) : 0), '']] as const as [icon, label, value, tone] (label)}
+        <div class="card kpi"><span class="kpi-icon"><Icon name={icon} size={22} /></span><div><div class="small muted">{label}</div><div class={['big', 'money', tone]}>{value}</div></div></div>
+      {/each}
     </div>
 
     <section class="card">
@@ -144,7 +144,15 @@
 
 <style>
   .profit { color: var(--green); }
+  .kpi { display: flex; align-items: center; gap: 12px; }
+  .kpi-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--radius); background: var(--bg); }
+  .bar:hover .track span { background: var(--navy); }
+  @media (max-width: 1099px) {
+    .kpi { padding: 12px; }
+    .kpi-icon { display: none; }
+    .kpi .big { font-size: 1.2rem; }
+  }
   .bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
   .track { height: 10px; border-radius: 5px; background: var(--bg); }
-  .track span { display: block; height: 100%; border-radius: 5px; background: var(--slate); }
+  .track span { display: block; height: 100%; border-radius: 5px; background: var(--slate); transition: width 0.4s ease-out; }
 </style>

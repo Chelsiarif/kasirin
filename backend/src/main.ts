@@ -4,7 +4,6 @@ import { isSea } from 'node:sea';
 import { createAuth } from './application/auth.ts';
 import { mirror } from './application/mirror.ts';
 import { config } from './config.ts';
-import { createDefaultAccounts } from './defaultAccounts.ts';
 import { loadSecret, pinHasher, tokenSigner } from './infrastructure/security/crypto.ts';
 import { openDatabase } from './infrastructure/sqlite/db.ts';
 import { createRepository } from './infrastructure/sqlite/repository.ts';
@@ -32,7 +31,10 @@ if (config.firebaseProjectId) {
 const emulators = [process.env.FIRESTORE_EMULATOR_HOST, process.env.FIREBASE_AUTH_EMULATOR_HOST].filter(Boolean).map((h) => `http://${h}`);
 const app = buildServer({ repo, auth, onChanged: syncCloud, staticDir: config.staticDir, tls: config.tls, extraConnectSrc: emulators });
 const url = `${config.tls ? 'https' : 'http'}://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${config.port}`;
-const openBrowser = () => { if (isSea() && !process.env.NO_BROWSER) exec(`start "" "${url}"`); };
+// Jendela aplikasi Edge (tanpa bilah alamat); bila Edge tidak ada, pakai browser bawaan.
+const openBrowser = () => {
+  if (isSea() && !process.env.NO_BROWSER) exec(`start "" msedge --app="${url}"`, (e) => { if (e) exec(`start "" "${url}"`); });
+};
 try {
   await app.listen({ host: config.host, port: config.port });
 } catch (e) {
@@ -46,8 +48,6 @@ try {
   process.exit(1);
 }
 console.log(`Kasirin berjalan di ${url}`);
-// Komputer toko tidak punya npm, jadi exe membuat akunnya sendiri saat pertama dibuka.
-if (isSea()) createDefaultAccounts(repo, auth);
-else if (!repo.users().length) console.log('Belum ada akun. Jalankan: npm run seed');
-if (isSea()) console.log('Biarkan jendela ini terbuka selama kasir dipakai.');
+if (auth.needsSetup()) console.log('Belum ada akun: buat akun pemilik di jendela aplikasi.');
+if (isSea()) console.log('Biarkan jendela ini terbuka (boleh diperkecil) selama kasir dipakai.');
 openBrowser();

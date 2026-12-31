@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Customer, DebtEntry, PayMethod } from '@kasirin/shared';
+  import Avatar from '../components/Avatar.svelte';
   import Icon from '../components/Icon.svelte';
   import Modal from '../components/Modal.svelte';
   import Num from '../components/Num.svelte';
@@ -60,6 +61,7 @@
     <ul class="list">
       {#each list as c (c.id)}
         <li>
+          <Avatar name={c.name} />
           <div class="grow">
             <strong>{c.name}</strong>
             <div class="small muted">{c.phone || 'Tanpa nomor'}</div>

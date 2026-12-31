@@ -21,7 +21,7 @@
 <div class="cart">
   <div class="lines">
     {#if !priced.lines.length}
-      <p class="empty">Keranjang kosong.<br />Scan atau pilih barang.</p>
+      <p class="empty"><Icon name="cart" size={40} /><br />Keranjang kosong.<br />Scan atau pilih barang.</p>
     {/if}
     <ul class="list">
       {#each priced.lines as l (l.productId + l.unitId)}
@@ -68,7 +68,7 @@
 <style>
   .cart { display: flex; flex-direction: column; height: 100%; min-height: 0; }
   .lines { flex: 1; min-height: 80px; overflow-y: auto; }
-  .line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+  .line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; animation: rise 0.18s ease-out; }
   .name { overflow-wrap: anywhere; }
   select { width: auto; min-height: 32px; padding: 2px 6px; }
   .stepper { display: flex; gap: 4px; }

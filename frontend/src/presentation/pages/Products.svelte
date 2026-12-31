@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Product } from '@kasirin/shared';
   import { searchProducts } from '../../domain/scan.ts';
+  import Avatar from '../components/Avatar.svelte';
   import Icon from '../components/Icon.svelte';
   import LabelModal from '../components/LabelModal.svelte';
   import ProductForm from '../components/ProductForm.svelte';
@@ -38,6 +39,7 @@
     <ul class="list">
       {#each list.slice(0, limit) as p (p.id)}
         <li>
+          <Avatar name={p.name} />
           <div class="info">
             <strong>{p.name}</strong>
             <div class="row small muted">
@@ -72,5 +74,5 @@
 {/if}
 
 <style>
-  .info { flex: 1; min-width: min(220px, 100%); overflow-wrap: anywhere; }
+  .info { flex: 1; min-width: min(190px, 100%); overflow-wrap: anywhere; }
 </style>

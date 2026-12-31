@@ -1,11 +1,10 @@
 // npm run seed            -> akun pemilik & kasir
 // npm run seed -- --demo  -> ditambah contoh barang, stok, pelanggan
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import type { Op, ProductUnit } from '@kasirin/shared';
 import { applyOps } from './application/applyOps.ts';
 import { createAuth } from './application/auth.ts';
 import { config } from './config.ts';
-import { createDefaultAccounts } from './defaultAccounts.ts';
 import { loadSecret, pinHasher, tokenSigner } from './infrastructure/security/crypto.ts';
 import { openDatabase } from './infrastructure/sqlite/db.ts';
 import { createRepository } from './infrastructure/sqlite/repository.ts';
@@ -13,7 +12,12 @@ import { createRepository } from './infrastructure/sqlite/repository.ts';
 const repo = createRepository(openDatabase(config.dbPath));
 const auth = createAuth(repo, pinHasher, tokenSigner(loadSecret(config.sessionSecret, config.secretFile)));
 
-createDefaultAccounts(repo, auth);
+for (const [name, role, envPin] of [['pemilik', 'owner', process.env.SEED_OWNER_PIN], ['kasir', 'cashier', process.env.SEED_CASHIER_PIN]] as const) {
+  if (repo.userByName(name)) continue;
+  const pin = envPin || String(randomInt(0, 1_000_000)).padStart(6, '0');
+  auth.createUser(name, role, pin);
+  console.log(envPin ? `Akun "${name}" dibuat (PIN dari .env)` : `Akun "${name}" dibuat, PIN: ${pin}  <- catat, hanya tampil sekali`);
+}
 
 if (process.argv.includes('--demo') && !repo.list('products').length) {
   const owner = repo.userByName('pemilik')!;

@@ -88,19 +88,22 @@ npm start
 
 Buka <http://localhost:3000>. Login pertama di tiap perangkat harus online; setelah itu bisa login offline.
 
-### Versi exe (Windows)
+### Aplikasi Windows (installer)
+
+Untuk toko: unduh `Kasirin-Setup-x.y.z.exe` dari halaman **Releases**, jalankan, lalu buka ikon **Kasirin** di Desktop. Tidak perlu memasang Node.
+
+- **Pertama kali**, aplikasi meminta pemilik membuat akunnya sendiri (nama + PIN 6 angka), hanya bisa dari komputer kasir. Akun kasir dibuat pemilik lewat menu **Karyawan**.
+- Jendela hitam yang diperkecil adalah server; jangan ditutup selama kasir dipakai.
+- Terpasang di `%LOCALAPPDATA%\Programs\Kasirin`. Data ada di folder `data\` di sana dan tidak dihapus saat memperbarui atau menghapus aplikasi. Untuk cadangan, tutup aplikasi lalu salin folder itu.
+- Pengaturan (`HOST`, `TLS_CERT`, Firebase, dll.) dibaca dari file `.env` di sebelah `kasirin.exe`.
+- Belum ditandatangani, jadi SmartScreen bisa muncul: **More info → Run anyway**.
+
+Membangun sendiri: `npm run build:exe` menghasilkan folder portabel `dist/kasirin/`. Installer dan rilis dibuat GitHub Actions saat tag `v*` di-push:
 
 ```powershell
-npm run build:exe
+git tag v1.2.0
+git push origin v1.2.0
 ```
-
-Hasilnya folder `dist/kasirin/` berisi `kasirin.exe`, `web/`, dan `migrations/`. Salin **seluruh folder** ke komputer toko (tidak perlu memasang Node), misalnya ke `D:\Kasirin`, lalu klik dua kali `kasirin.exe`. Browser terbuka otomatis, dan jendela hitamnya harus tetap terbuka selama kasir dipakai.
-
-- Saat pertama dibuka, akun `pemilik` dan `kasir` dibuat dan PIN-nya tampil sekali di jendela itu. Catat.
-- Data tersimpan di `data/` di sebelah exe. Untuk memindahkan data dari instalasi lama, matikan dulu aplikasinya lalu salin folder `data/`.
-- Pengaturan (`HOST`, `TLS_CERT`, Firebase, dll.) dibaca dari file `.env` di sebelah exe. Path relatif dihitung dari folder itu.
-- Jangan menyimpan data toko di `dist/` di dalam proyek; pindahkan foldernya ke tempat lain.
-- Exe belum ditandatangani, jadi Windows SmartScreen bisa muncul: pilih **More info → Run anyway**.
 
 ### Mode pengembangan
 

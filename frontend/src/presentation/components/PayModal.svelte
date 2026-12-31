@@ -4,6 +4,7 @@
   import { cashSuggestions, priceCart, settle } from '../../domain/cart.ts';
   import { rp, uuid } from '../format.ts';
   import { auth, cart, data, save, store } from '../state.svelte.ts';
+  import Icon from './Icon.svelte';
   import Modal, { focusOnOpen } from './Modal.svelte';
   import Num from './Num.svelte';
 
@@ -21,6 +22,7 @@
   let error = $state('');
   let busy = $state(false);
   const labels: Record<PayMethod, string> = { tunai: 'Tunai', qris: 'QRIS', transfer: 'Transfer', bon: 'Bon' };
+  const icons = { tunai: 'cash', qris: 'qr', transfer: 'bank', bon: 'book' } as const;
   const needsCustomer = $derived(method === 'bon' || (method === 'tunai' && cash < total));
 
   async function addCustomer() {
@@ -60,7 +62,7 @@
     <div class="row between"><span class="muted">Total</span><span class="big money">{rp(total)}</span></div>
     <div class="methods" role="group" aria-label="Metode bayar">
       {#each PAY_METHODS as m (m)}
-        <button type="button" class={{ on: method === m }} aria-pressed={method === m} onclick={() => { method = m; error = ''; }}>{labels[m]}</button>
+        <button type="button" class={{ on: method === m }} aria-pressed={method === m} onclick={() => { method = m; error = ''; }}><Icon name={icons[m]} size={22} />{labels[m]}</button>
       {/each}
     </div>
 
@@ -98,5 +100,5 @@
 <style>
   .between { justify-content: space-between; }
   .methods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .methods button { padding: 0 4px; }
+  .methods button { flex-direction: column; gap: 4px; min-height: 64px; padding: 6px 4px; }
 </style>
