@@ -93,6 +93,7 @@ Buka <http://localhost:3000>. Login pertama di tiap perangkat harus online; sete
 Untuk toko: unduh `Kasirin-Setup-x.y.z.exe` dari halaman **Releases**, jalankan, lalu buka ikon **Kasirin** di Desktop. Tidak perlu memasang Node.
 
 - **Pertama kali**, aplikasi meminta pemilik membuat akunnya sendiri (nama + PIN 6 angka), hanya bisa dari komputer kasir. Akun kasir dibuat pemilik lewat menu **Karyawan**.
+- **Lupa PIN pemilik:** di komputer kasir buka menu Start → **Reset PIN Pemilik Kasirin**, lalu ketik PIN baru dua kali. Dari sumber kode: `npm run reset-pin`. Siapa pun yang bisa membuka akun Windows di komputer itu bisa melakukannya, jadi karyawan sebaiknya memakai akun Windows terpisah atau tidak dibiarkan sendiri di luar aplikasi.
 - Jendela hitam yang diperkecil adalah server; jangan ditutup selama kasir dipakai.
 - Terpasang di `%LOCALAPPDATA%\Programs\Kasirin`. Data ada di folder `data\` di sana dan tidak dihapus saat memperbarui atau menghapus aplikasi. Untuk cadangan, tutup aplikasi lalu salin folder itu.
 - Pengaturan (`HOST`, `TLS_CERT`, Firebase, dll.) dibaca dari file `.env` di sebelah `kasirin.exe`.

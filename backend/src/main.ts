@@ -1,5 +1,6 @@
 // Composition root.
 import { exec } from 'node:child_process';
+import { createInterface } from 'node:readline';
 import { isSea } from 'node:sea';
 import { createAuth } from './application/auth.ts';
 import { mirror } from './application/mirror.ts';
@@ -8,9 +9,27 @@ import { loadSecret, pinHasher, tokenSigner } from './infrastructure/security/cr
 import { openDatabase } from './infrastructure/sqlite/db.ts';
 import { createRepository } from './infrastructure/sqlite/repository.ts';
 import { buildServer } from './presentation/server.ts';
+import { resetOwnerPin } from './resetPin.ts';
 
 const repo = createRepository(openDatabase(config.dbPath));
 const auth = createAuth(repo, pinHasher, tokenSigner(loadSecret(config.sessionSecret, config.secretFile)));
+
+// Shortcut menu Start "Reset PIN Pemilik": ganti PIN lalu keluar tanpa menjalankan server.
+if (process.argv.includes('--reset-pin')) {
+  const input = createInterface({ input: process.stdin });
+  const lines = input[Symbol.asyncIterator]();
+  const ask = async (question: string) => {
+    process.stdout.write(question);
+    return (await lines.next()).value ?? '';
+  };
+  const changed = await resetOwnerPin(repo, auth, ask);
+  if (changed) {
+    console.clear(); // PIN yang baru diketik jangan tertinggal di layar
+    console.log('PIN pemilik sudah diganti. Masuk dengan PIN baru.\nBila akun sempat terkunci, tunggu 5 menit atau tutup lalu buka lagi Kasirin.');
+  }
+  await ask('Tekan Enter untuk menutup.');
+  process.exit(changed ? 0 : 1);
+}
 
 let syncCloud: (() => void) | undefined;
 if (config.firebaseProjectId) {

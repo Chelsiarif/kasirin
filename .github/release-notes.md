@@ -11,7 +11,5 @@ Jalankan installer versi baru di atas yang lama. Data toko (folder `data`) tidak
 Jika tampilan lama masih muncul, tekan **Muat ulang**.
 
 ## Yang baru
-- Installer Windows dengan ikon Desktop
-- Pemilik membuat akunnya sendiri; akun kasir dibuat pemilik
-- Login baru: pilih akun lalu ketik PIN
-- Menu Karyawan dan tampilan yang diperbarui
+- **Reset PIN pemilik** dari komputer kasir: menu Start → **Reset PIN Pemilik Kasirin**
+- Tautan "Pantau toko dari jauh" dihapus dari layar login dan Setelan

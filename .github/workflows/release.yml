@@ -40,6 +40,10 @@ jobs:
             $owner = Invoke-RestMethod "$url/api/setup" -Method Post -ContentType 'application/json' -Body '{"name":"uji","pin":"135790"}'
             if ($owner.user.role -ne 'owner') { throw 'Pembuatan akun pemilik gagal' }
             if ((Invoke-WebRequest $url -UseBasicParsing).StatusCode -ne 200) { throw 'Tampilan tidak tersaji' }
+            '864200', '864200', '' | & "$env:LOCALAPPDATA\Programs\Kasirin\kasirin.exe" --reset-pin
+            if ($LASTEXITCODE) { throw 'Reset PIN gagal' }
+            $again = Invoke-RestMethod "$url/api/auth/login" -Method Post -ContentType 'application/json' -Body '{"name":"uji","pin":"864200"}'
+            if ($again.user.role -ne 'owner') { throw 'PIN baru tidak berlaku' }
           } finally {
             Stop-Process -Id $app.Id -Force
           }

@@ -40,6 +40,8 @@ Source: "..\dist\kasirin\migrations\*"; DestDir: "{app}\migrations"; Flags: igno
 [Icons]
 Name: "{autoprograms}\Kasirin"; Filename: "{app}\kasirin.exe"; WorkingDir: "{app}"; IconFilename: "{app}\kasirin.ico"; Flags: runminimized
 Name: "{autodesktop}\Kasirin"; Filename: "{app}\kasirin.exe"; WorkingDir: "{app}"; IconFilename: "{app}\kasirin.ico"; Flags: runminimized; Tasks: desktopicon
+; Hanya di menu Start, bukan di Desktop: dipakai saat pemilik lupa PIN.
+Name: "{autoprograms}\Reset PIN Pemilik Kasirin"; Filename: "{app}\kasirin.exe"; Parameters: "--reset-pin"; WorkingDir: "{app}"; IconFilename: "{app}\kasirin.ico"
 
 [Run]
 Filename: "{app}\kasirin.exe"; WorkingDir: "{app}"; Description: "Buka Kasirin sekarang"; Flags: nowait postinstall skipifsilent runminimized

@@ -74,8 +74,6 @@
       </ul>
     {/if}
   </section>
-
-  <a class="small muted" href="#/pantau">Pantau toko dari jauh (cloud)</a>
 </div>
 
 <style>

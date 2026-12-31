@@ -8,6 +8,7 @@ import { pinHasher, tokenSigner } from '../src/infrastructure/security/crypto.ts
 import { openDatabase } from '../src/infrastructure/sqlite/db.ts';
 import { createRepository } from '../src/infrastructure/sqlite/repository.ts';
 import { buildServer } from '../src/presentation/server.ts';
+import { resetOwnerPin } from '../src/resetPin.ts';
 
 async function setup() {
   const db = openDatabase(':memory:');
@@ -124,4 +125,17 @@ test('akun pemilik pertama: hanya dari komputer kasir dan hanya sekali', async (
   assert.equal((await create('lain')).statusCode, 409);
   assert.deepEqual((await state()).accounts, [{ name: 'Bu Sari', role: 'owner' }]);
   assert.deepEqual((await state('192.168.1.9')).accounts, []);
+});
+
+test('reset PIN pemilik: PIN lama mati, isian salah tidak mengubah apa pun', async () => {
+  const { repo, auth } = await setup();
+  const run = (...answers: string[]) => resetOwnerPin(repo, auth, async () => answers.shift() ?? '', () => {});
+  assert.equal(await run('333333', '444444'), false);
+  assert.equal(await run('12', '12'), false);
+  assert.equal(await run(), false);
+  assert.equal(auth.login('boss', '111111').user.role, 'owner');
+  assert.equal(await run('333333', '333333'), true);
+  assert.throws(() => auth.login('boss', '111111'), /salah/);
+  assert.equal(auth.login('boss', '333333').user.role, 'owner');
+  assert.equal(auth.login('kasir', '222222').user.role, 'cashier');
 });

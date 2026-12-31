@@ -22,6 +22,7 @@
     return list;
   });
   const name = $derived(chosen || (accounts.length === 1 && !other ? accounts[0].name : ''));
+  const isOwnerAccount = $derived(accounts.some((a) => a.name === name && a.role === 'owner'));
 
   onMount(async () => { saved = await savedNames(); });
 
@@ -48,6 +49,7 @@
       {#if secure}<PinPad onfull={submit} />{/if}
       <p class="error small message" role="alert">{error}</p>
       <button type="button" class="ghost" onclick={back}><Icon name="users" size={18} /> Ganti akun</button>
+      {#if isOwnerAccount}<p class="small muted">Lupa PIN? Di komputer kasir, buka menu Start → <strong>Reset PIN Pemilik Kasirin</strong>.</p>{/if}
     {:else}
       <div><h1>Selamat datang</h1><p class="muted small">Pilih akun untuk mulai berjualan</p></div>
       <div class="accounts">
@@ -63,7 +65,6 @@
         <button class="primary">Lanjut</button>
       </form>
     {/if}
-    <a class="small muted" href="#/pantau">Pantau toko dari jauh (pemilik)</a>
   </div>
 </AuthLayout>
 
