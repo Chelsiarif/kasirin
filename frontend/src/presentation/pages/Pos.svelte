@@ -1,20 +1,27 @@
 <script lang="ts">
   import type { Product, ProductUnit, Sale } from '@kasirin/shared';
-  import { addLine, priceCart } from '../../domain/cart.ts';
+  import { addLine, priceCart, setQty } from '../../domain/cart.ts';
   import { findByCode, searchProducts } from '../../domain/scan.ts';
   import type { HeldCart } from '../../data/repo.ts';
+  import { beep } from '../../data/scanner/feedback.ts';
+  import Camera from '../components/Camera.svelte';
   import CartPanel from '../components/CartPanel.svelte';
+  import Icon from '../components/Icon.svelte';
   import Modal from '../components/Modal.svelte';
   import PayModal from '../components/PayModal.svelte';
+  import ProductForm from '../components/ProductForm.svelte';
   import Receipt from '../components/Receipt.svelte';
   import { angka, rp, uuid, waktu } from '../format.ts';
+  import { listenPos } from '../keyboard.ts';
   import { cart, data, store, toast, ui } from '../state.svelte.ts';
 
   let query = $state('');
   let category = $state('');
   let limit = $state(60);
   let held = $state<HeldCart[]>([]);
-  let modal = $state<'cart' | 'pay' | 'held' | null>(null);
+  let modal = $state<'cart' | 'pay' | 'held' | 'camera' | null>(null);
+  /** barcode belum terdaftar yang sedang didaftarkan */
+  let unknown = $state<string>();
   let receipt = $state<Sale>();
 
   const results = $derived(searchProducts(data.products, query).filter((p) => !category || p.categoryId === category));
@@ -30,6 +37,40 @@
   function add(product: Product, unit: ProductUnit = product.units[0]) {
     cart.lines = addLine(cart.lines, product.id, unit.id);
   }
+
+  /** Satu pintu untuk scanner HID dan kamera. Mengembalikan umpan balik singkat. */
+  function scan(code: string): string {
+    receipt = undefined;
+    const matches = findByCode(data.products, code);
+    if (matches.length === 1) {
+      const { product, unit } = matches[0];
+      add(product, unit);
+      beep();
+      toast(`+ ${product.name} (${unit.name})`);
+      return `+ ${product.name} (${unit.name})`;
+    }
+    beep(false);
+    if (matches.length > 1) {
+      query = code;
+      modal = null;
+      toast('Barcode ganda, pilih barangnya', 'warn');
+      return 'Barcode ganda';
+    }
+    modal = null;
+    unknown = code;
+    return 'Barcode belum terdaftar';
+  }
+
+  $effect(() => listenPos({
+    onScan: (code) => void scan(code),
+    onSearch: () => document.getElementById('pos-search')?.focus(),
+    onPay: () => openPay(),
+    onHold: () => void hold(),
+    onStep: (delta) => {
+      const l = cart.lines.at(-1);
+      if (l) cart.lines = setQty(cart.lines, l.productId, l.unitId, l.qty + delta);
+    },
+  }));
 
   function onSearchKey(e: KeyboardEvent) {
     if (e.key !== 'Enter' || !query.trim()) return;
@@ -71,6 +112,7 @@
   <section class="catalog stack" aria-label="Katalog">
     <div class="row search">
       <input id="pos-search" class="grow" type="search" placeholder="Cari nama, SKU, atau barcode (F2)" bind:value={query} onkeydown={onSearchKey} autocomplete="off" />
+      <button type="button" class="scan-desk" onclick={() => (modal = 'camera')}><Icon name="camera" /> Kamera</button>
     </div>
     {#if data.categories.length}
       <div class="chips">
@@ -99,6 +141,7 @@
   </aside>
 
   <div class="mobilebar">
+    <button type="button" class="scan" onclick={() => (modal = 'camera')} aria-label="Scan barcode dengan kamera"><Icon name="scan" size={26} /> Scan</button>
     <button type="button" class="primary grow open-cart" onclick={() => (modal = 'cart')}>
       <span>Keranjang ({count})</span><strong class="money">{rp(total)}</strong>
     </button>
@@ -109,6 +152,8 @@
   <Modal title="Keranjang" sheet onclose={() => (modal = null)}>
     <div class="sheet-cart"><CartPanel heldCount={held.length} onpay={openPay} onhold={hold} onheld={() => (modal = 'held')} /></div>
   </Modal>
+{:else if modal === 'camera'}
+  <Camera onscan={scan} onclose={() => (modal = null)} />
 {:else if modal === 'pay'}
   <PayModal onclose={() => (modal = null)} ondone={(sale) => { modal = null; receipt = sale; }} />
 {:else if modal === 'held'}
@@ -123,6 +168,9 @@
       {:else}<li class="muted">Tidak ada keranjang tertahan.</li>{/each}
     </ul>
   </Modal>
+{/if}
+{#if unknown !== undefined}
+  <ProductForm barcode={unknown} onclose={() => (unknown = undefined)} onsaved={(p) => add(p)} />
 {/if}
 {#if receipt}<Receipt sale={receipt} onclose={() => (receipt = undefined)} />{/if}
 
@@ -144,5 +192,7 @@
     .side { display: none; }
     .mobilebar { display: flex; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--surface); }
     .open-cart { justify-content: space-between; min-height: 52px; }
+    .scan { min-width: 104px; min-height: 52px; font-weight: 600; }
+    .scan-desk { display: none; }
   }
 </style>

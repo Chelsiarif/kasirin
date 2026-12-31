@@ -46,7 +46,7 @@
 </script>
 
 <Modal title="Struk" {onclose}>
-  <div class="stack">
+  <div class="stack" data-scan-through>
     {#if voided}<p class="badge bad">DIBATALKAN: {voided.reason}</p>{/if}
     <div class="receipt" bind:this={paper}>
       <div class="center">
