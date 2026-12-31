@@ -20,10 +20,19 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,wasm}'],
+        // SDK cloud hanya dipakai halaman Pantau (butuh internet), jadi tidak ikut disimpan offline.
+        globIgnores: ['**/cloud-*.js'],
         navigateFallbackDenylist: [/^\/api\//],
         maximumFileSizeToCacheInBytes: 3_000_000,
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        chunkFileNames: (chunk) => (chunk.moduleIds.some((id) => id.includes('@firebase')) ? 'assets/cloud-[hash].js' : 'assets/[name]-[hash].js'),
+      },
+    },
+  },
   server: { proxy: { '/api': 'http://127.0.0.1:3000' } },
 });

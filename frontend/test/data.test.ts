@@ -16,6 +16,7 @@ import { createStore } from '../src/data/repo.ts';
 import { sync } from '../src/data/sync.ts';
 import { addLine, priceCart, settle } from '../src/domain/cart.ts';
 import { createWedge, findByCode, searchProducts } from '../src/domain/scan.ts';
+import { internalEan13, toCsv } from '../src/domain/report.ts';
 
 async function startServer() {
   const repo = createRepository(openDatabase(':memory:'));
@@ -130,4 +131,10 @@ test('keranjang: grosir, barcode, pencarian, dan sisa bayar jadi bon', () => {
   const split = settle(10_000, { method: 'tunai', cash: 5_000, customerId: 'c' }, id);
   assert.ok(typeof split !== 'string');
   assert.deepEqual(split.payments.map((p) => [p.method, p.amount]), [['tunai', 5_000], ['bon', 5_000]]);
+});
+
+test('CSV aman dari injeksi rumus dan EAN internal punya digit cek benar', () => {
+  assert.equal(toCsv([['=HYPERLINK(1)', -5, 'a"b']]), `"'=HYPERLINK(1)","-5","a""b"`);
+  const code = internalEan13(() => 0);
+  assert.equal(code, '2000000000008');
 });

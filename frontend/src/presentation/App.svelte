@@ -5,12 +5,23 @@
   import type { IconName } from './components/Icon.svelte';
   import SyncStatus from './components/SyncStatus.svelte';
   import Toasts from './components/Toasts.svelte';
+  import Customers from './pages/Customers.svelte';
   import Login from './pages/Login.svelte';
+  import Monitor from './pages/Monitor.svelte';
   import Pos from './pages/Pos.svelte';
+  import Products from './pages/Products.svelte';
+  import Reports from './pages/Reports.svelte';
+  import Settings from './pages/Settings.svelte';
+  import Shifts from './pages/Shifts.svelte';
   import { auth, data, init, persistCart, reloadForUpdate, signOut, ui, update } from './state.svelte.ts';
 
   const pages: { id: string; label: string; icon: IconName; view: Component }[] = [
     { id: 'kasir', label: 'Kasir', icon: 'cart', view: Pos },
+    { id: 'barang', label: 'Barang', icon: 'box', view: Products },
+    { id: 'bon', label: 'Bon', icon: 'users', view: Customers },
+    { id: 'shift', label: 'Shift', icon: 'clock', view: Shifts },
+    { id: 'laporan', label: 'Laporan', icon: 'chart', view: Reports },
+    { id: 'setelan', label: 'Setelan', icon: 'gear', view: Settings },
   ];
 
   const routeOf = () => location.hash.slice(2) || 'kasir';
@@ -29,7 +40,9 @@
 
 <svelte:window onhashchange={() => (route = routeOf())} />
 
-{#if !ui.ready}
+{#if route === 'pantau'}
+  <Monitor />
+{:else if !ui.ready}
   <p class="empty">Memuat Kasirin...</p>
 {:else if !auth.session}
   <Login />
